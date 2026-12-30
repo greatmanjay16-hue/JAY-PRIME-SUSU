@@ -1,0 +1,1027 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+    <meta name="mobile-web-app-capable" content="yes">  
+    <meta name="apple-mobile-web-app-capable" content="yes">  
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">  
+    <meta name="apple-mobile-web-app-title" content="JAY PRIME SUSU">  
+    <meta name="application-name" content="JAY PRIME SUSU">  
+    <meta name="theme-color" content="#1e3a8a">  <!-- Embedded Custom App Icon (Royal Blue & Gold JPS Shield) -->  
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%231e3a8a'/%3E%3Ccircle cx='256' cy='256' r='205' fill='none' stroke='%23f59e0b' stroke-width='16'/%3E%3Ctext x='256' y='245' font-family='Arial, sans-serif' font-size='135' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EJPS%3C/text%3E%3Ctext x='256' y='325' font-family='Arial, sans-serif' font-size='54' font-weight='bold' fill='%23fbbf24' text-anchor='middle' letter-spacing='6'%3ESUSU%3C/text%3E%3C/svg%3E">  
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%231e3a8a'/%3E%3Ccircle cx='256' cy='256' r='205' fill='none' stroke='%23f59e0b' stroke-width='16'/%3E%3Ctext x='256' y='245' font-family='Arial, sans-serif' font-size='135' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EJPS%3C/text%3E%3Ctext x='256' y='325' font-family='Arial, sans-serif' font-size='54' font-weight='bold' fill='%23fbbf24' text-anchor='middle' letter-spacing='6'%3ESUSU%3C/text%3E%3C/svg%3E">  
+
+<title>JAY PRIME SUSU</title>  
+<style>  
+    :root {  
+        --bg-body: #f4f6f9;  
+        --text-main: #222222;  
+        --text-muted: #666666;  
+        --bg-card: #ffffff;  
+        --border-card: #eeeeee;  
+        --bg-input: #ffffff;  
+        --border-input: #cccccc;  
+        --text-input: #222222;  
+        --bg-th: #f8fafc;  
+        --text-th: #475569;  
+        --stat-num: #1e3a8a;  
+        --stmt-bg: #eff6ff;  
+        --stmt-text: #334155;  
+        --stmt-box-bg: #f8fafc;  
+        --stmt-box-border: #e2e8f0;  
+        --stmt-box-strong: #0f172a;  
+        --guide-bg: #eff6ff;  
+        --guide-border: #bfdbfe;  
+        --guide-text: #1e3a8a;  
+        --shadow: 0 2px 5px rgba(0,0,0,0.06);  
+    }  
+
+    body.dark-mode {  
+        --bg-body: #0b1120;  
+        --text-main: #f1f5f9;  
+        --text-muted: #94a3b8;  
+        --bg-card: #1e293b;  
+        --border-card: #334155;  
+        --bg-input: #0f172a;  
+        --border-input: #475569;  
+        --text-input: #f8fafc;  
+        --bg-th: #0f172a;  
+        --text-th: #cbd5e1;  
+        --stat-num: #60a5fa;  
+        --stmt-bg: #0f172a;  
+        --stmt-text: #cbd5e1;  
+        --stmt-box-bg: #0f172a;  
+        --stmt-box-border: #334155;  
+        --stmt-box-strong: #f8fafc;  
+        --guide-bg: #0f172a;  
+        --guide-border: #334155;  
+        --guide-text: #93c5fd;  
+        --shadow: 0 4px 12px rgba(0,0,0,0.35);  
+    }  
+
+    * { box-sizing: border-box; font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }  
+    body {  
+        margin: 0; padding: 15px; background: var(--bg-body); color: var(--text-main);  
+        transition: background 0.3s ease, color 0.3s ease;  
+    }  
+    .container { max-width: 900px; margin: auto; position: relative; z-index: 2; }  
+
+    /* Rain Canvas Overlay */  
+    #rainCanvas {  
+        position: fixed; inset: 0; width: 100%; height: 100%;  
+        pointer-events: none; z-index: 9998;  
+    }  
+
+    header { background: #1e3a8a; color: white; padding: 16px; border-radius: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow); }  
+    body.dark-mode header { background: #172554; border: 1px solid #334155; }  
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }  
+    .app-badge {  
+        width: 44px; height: 44px; border-radius: 10px; background: #172554;  
+        border: 2px solid #f59e0b; display: flex; flex-direction: column;  
+        align-items: center; justify-content: center; flex-shrink: 0;  
+    }  
+    .app-badge strong { font-size: 14px; color: #fff; line-height: 1; }  
+    .app-badge span { font-size: 8px; color: #fbbf24; font-weight: bold; letter-spacing: 1px; margin-top: 2px; }  
+    header h1 { margin: 0; font-size: 19px; letter-spacing: 0.5px; }  
+    header p { margin: 3px 0 0; font-size: 12px; opacity: 0.9; }  
+    .live-clock {  
+        margin-top: 5px; display: inline-block; background: rgba(255, 255, 255, 0.14);  
+        padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: bold;  
+        color: #fde68a; letter-spacing: 0.3px;  
+    }  
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }  
+    .btn-toggle {  
+        background: rgba(255, 255, 255, 0.16); color: white; border: 1px solid rgba(255,255,255,0.3);  
+        padding: 8px 11px; border-radius: 6px; font-size: 12px; font-weight: bold;  
+        cursor: pointer; width: auto;  
+    }  
+    .btn-toggle.active { background: #2563eb; border-color: #93c5fd; }  
+    .btn-lock { background: #ef4444; color: white; border: none; padding: 8px 13px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; width: auto; }  
+    .btn-lock:hover { background: #dc2626; }  
+
+    /* PIN Lock Screen Overlay */  
+    #lockScreen {  
+        position: fixed; inset: 0; background: #0f172a; color: white;  
+        display: flex; align-items: center; justify-content: center;  
+        padding: 20px; z-index: 9999;  
+    }  
+    .lock-box {  
+        background: #1e293b; padding: 26px 22px; border-radius: 14px;  
+        width: 100%; max-width: 340px; text-align: center;  
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);  
+    }  
+    .lock-logo {  
+        width: 64px; height: 64px; border-radius: 16px; background: #1e3a8a;  
+        border: 3px solid #f59e0b; margin: 0 auto 12px;  
+        display: flex; flex-direction: column; align-items: center; justify-content: center;  
+    }  
+    .lock-logo strong { font-size: 20px; color: #fff; line-height: 1; }  
+    .lock-logo span { font-size: 10px; color: #fbbf24; font-weight: bold; letter-spacing: 1.5px; margin-top: 3px; }  
+    .lock-box h2 { margin: 0 0 4px; font-size: 20px; color: #60a5fa; }  
+    .lock-clock { font-size: 12px; color: #fbbf24; margin-bottom: 10px; font-weight: bold; }  
+    .lock-box p { margin: 0 0 18px; font-size: 13px; color: #cbd5e1; }  
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; }  
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #60a5fa; background: transparent; }  
+    .pin-dot.filled { background: #60a5fa; }  
+    .pin-error { color: #f87171; font-size: 13px; min-height: 18px; margin-bottom: 10px; font-weight: bold; }  
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }  
+    .key-btn {  
+        background: #334155; color: white; border: none; padding: 15px 0;  
+        font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer;  
+    }  
+    .key-btn:active { background: #475569; }  
+    .key-clear { background: #7f1d1d; font-size: 14px; }  
+    .key-ok { background: #059669; font-size: 14px; }  
+
+    .alert { display: none; padding: 12px; border-radius: 8px; margin-bottom: 15px; background: #d1fae5; color: #065f46; font-weight: bold; }  
+    .alert.error { background: #fee2e2; color: #991b1b; }  
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }  
+    .stat-card { background: var(--bg-card); padding: 15px; border-radius: 10px; box-shadow: var(--shadow); border: 1px solid var(--border-card); }  
+    .stat-card span { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }  
+    .stat-card h2 { margin: 6px 0 0; font-size: 20px; color: var(--stat-num); }  
+    .card { background: var(--bg-card); padding: 16px; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 18px; border: 1px solid var(--border-card); }  
+    .card h3 { margin-top: 0; font-size: 16px; border-bottom: 1px solid var(--border-card); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }  
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }  
+    input, select, button {  
+        width: 100%; padding: 10px; border-radius: 6px;  
+        border: 1px solid var(--border-input); background: var(--bg-input);  
+        color: var(--text-input); font-size: 14px;  
+    }  
+    button { background: #1e3a8a; color: white; border: none; font-weight: bold; cursor: pointer; }  
+    button:hover { background: #172554; }  
+    .btn-green { background: #059669; }  
+    .btn-orange { background: #d97706; }  
+    .btn-dark { background: #334155; }  
+    .btn-red { background: #dc2626; }  
+    .btn-red:hover { background: #b91c1c; }  
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }  
+    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }  
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }  
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border-card); }  
+    th { background: var(--bg-th); color: var(--text-th); }  
+    .badge-in { color: #10b981; font-weight: bold; }  
+    .badge-out { color: #ef4444; font-weight: bold; }  
+
+    .install-guide { background: var(--guide-bg); border: 1px solid var(--guide-border); padding: 12px; border-radius: 8px; font-size: 13px; color: var(--guide-text); line-height: 1.5; }  
+    .install-guide ol { margin: 6px 0 0; padding-left: 20px; }  
+
+    /* Statement View Box */  
+    #statementCard { display: none; border: 2px solid #2563eb; }  
+    .stmt-header { background: var(--stmt-bg); padding: 12px; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--border-card); }  
+    .stmt-header h4 { margin: 0 0 6px; font-size: 17px; color: var(--stat-num); }  
+    .stmt-header p { margin: 3px 0; font-size: 13px; color: var(--stmt-text); }  
+    .stmt-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }  
+    .stmt-box { background: var(--stmt-box-bg); padding: 10px; border-radius: 6px; border: 1px solid var(--stmt-box-border); text-align: center; }  
+    .stmt-box span { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; }  
+    .stmt-box strong { font-size: 14px; color: var(--stmt-box-strong); }  
+    .stmt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }  
+
+    /* Inline Edit Client Box inside Statement */  
+    #editClientBox {  
+        display: none; background: var(--stmt-bg); padding: 12px;  
+        border-radius: 8px; margin-bottom: 12px; border: 1px solid #2563eb;  
+    }  
+    #editClientBox h5 { margin: 0 0 10px; font-size: 14px; color: var(--stat-num); }  
+    .edit-actions { display: flex; gap: 8px; margin-top: 10px; }  
+
+    @media print {  
+        body * { visibility: hidden; }  
+        #rainCanvas { display: none !important; }  
+        #statementCard, #statementCard * { visibility: visible; }  
+        #statementCard { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; background: white; color: black; }  
+        .no-print { display: none !important; }  
+    }  
+</style>
+
+</head>  
+<body>  <!-- Falling Rain Canvas -->  <canvas id="rainCanvas"></canvas>
+
+<!-- PIN Lock Overlay -->  <div id="lockScreen">  
+    <div class="lock-box">  
+        <div class="lock-logo">  
+            <strong>JPS</strong>  
+            <span>SUSU</span>  
+        </div>  
+        <h2>JAY PRIME SUSU</h2>  
+        <div class="lock-clock" id="lockClock">Loading date & time...</div>  
+        <p id="lockPrompt">Enter your 4-digit PIN to unlock</p>  
+        <div class="pin-dots" id="pinDots">  
+            <div class="pin-dot"></div>  
+            <div class="pin-dot"></div>  
+            <div class="pin-dot"></div>  
+            <div class="pin-dot"></div>  
+        </div>  
+        <div class="pin-error" id="pinError"></div>  
+        <div class="keypad">  
+            <button type="button" class="key-btn" onclick="pressKey('1')">1</button>  
+            <button type="button" class="key-btn" onclick="pressKey('2')">2</button>  
+            <button type="button" class="key-btn" onclick="pressKey('3')">3</button>  
+            <button type="button" class="key-btn" onclick="pressKey('4')">4</button>  
+            <button type="button" class="key-btn" onclick="pressKey('5')">5</button>  
+            <button type="button" class="key-btn" onclick="pressKey('6')">6</button>  
+            <button type="button" class="key-btn" onclick="pressKey('7')">7</button>  
+            <button type="button" class="key-btn" onclick="pressKey('8')">8</button>  
+            <button type="button" class="key-btn" onclick="pressKey('9')">9</button>  
+            <button type="button" class="key-btn key-clear" onclick="clearPin()">Clear</button>  
+            <button type="button" class="key-btn" onclick="pressKey('0')">0</button>  
+            <button type="button" class="key-btn key-ok" onclick="submitPin()">OK</button>  
+        </div>  
+    </div>  
+</div>  <!-- Main App Container -->  <div class="container" id="appContainer" style="display:none;">  
+    <header>  
+        <div class="brand-wrap">  
+            <div class="app-badge">  
+                <strong>JPS</strong>  
+                <span>SUSU</span>  
+            </div>  
+            <div>  
+                <h1>JAY PRIME SUSU</h1>  
+                <p>Daily Savings & Client Management</p>  
+                <div class="live-clock" id="headerClock">Loading date & time...</div>  
+            </div>  
+        </div>  
+        <div class="header-controls">  
+            <button type="button" class="btn-toggle" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>  
+            <button type="button" class="btn-toggle active" id="rainBtn" onclick="toggleRain()">🌧️ Rain: ON</button>  
+            <button type="button" class="btn-lock" onclick="lockApp()">Lock</button>  
+        </div>  
+    </header>  <div id="alertBox" class="alert"></div>  
+
+<!-- Individual Client Statement Card -->  
+<div id="statementCard" class="card">  
+    <h3>  
+        <span>Client Account Statement</span>  
+        <button type="button" class="btn-dark btn-sm no-print" onclick="closeStatement()">Close</button>  
+    </h3>  
+
+    <!-- Inline Edit Client Details Form -->  
+    <div id="editClientBox" class="no-print">  
+        <h5>Edit Client Details</h5>  
+        <form id="editClientForm" class="form-grid">  
+            <input type="text" id="editClientName" placeholder="Client Full Name" required>  
+            <input type="text" id="editClientPhone" placeholder="Phone Number">  
+            <input type="number" step="0.01" id="editClientRate" placeholder="Daily Rate (GHS)">  
+            <div class="edit-actions">  
+                <button type="submit" class="btn-green btn-sm">Save Changes</button>  
+                <button type="button" class="btn-dark btn-sm" onclick="toggleEditClient(false)">Cancel</button>  
+            </div>  
+        </form>  
+    </div>  
+
+    <div id="statementContent"></div>  
+
+    <div class="stmt-actions no-print">  
+        <button type="button" class="btn-green btn-sm" onclick="copyStatementText()">Copy for WhatsApp</button>  
+        <button type="button" class="btn-sm" onclick="window.print()">Print / Save PDF</button>  
+        <button type="button" class="btn-orange btn-sm" onclick="toggleEditClient(true)">Edit Client</button>  
+        <button type="button" class="btn-red btn-sm" onclick="deleteActiveClient()">Delete Client</button>  
+    </div>  
+</div>  
+
+<div class="stats">  
+    <div class="stat-card">  
+        <span>Total Clients</span>  
+        <h2 id="totalClients">0</h2>  
+    </div>  
+    <div class="stat-card">  
+        <span>Total Pool Balance</span>  
+        <h2 id="totalBalance">GHS 0.00</h2>  
+    </div>  
+</div>  
+
+<div class="card">  
+    <h3>1. Register New Client</h3>  
+    <form id="clientForm" class="form-grid">  
+        <input type="text" id="clientName" placeholder="Client Full Name" required>  
+        <input type="text" id="clientPhone" placeholder="Phone Number">  
+        <input type="number" step="0.01" id="clientRate" placeholder="Daily Rate (GHS)">  
+        <button type="submit">Add Client</button>  
+    </form>  
+</div>  
+
+<div class="card">  
+    <h3>2. Record Deposit / Withdrawal</h3>  
+    <form id="txForm" class="form-grid">  
+        <select id="txClient" required>  
+            <option value="">-- Select Client --</option>  
+        </select>  
+        <select id="txType" required>  
+            <option value="DEPOSIT">Deposit (+)</option>  
+            <option value="WITHDRAWAL">Withdrawal (-)</option>  
+        </select>  
+        <input type="number" step="0.01" min="0.01" id="txAmount" placeholder="Amount (GHS)" required>  
+        <input type="text" id="txNote" placeholder="Note (optional)">  
+        <button type="submit" class="btn-green">Save Transaction</button>  
+    </form>  
+</div>  
+
+<div class="card">  
+    <h3>3. Client Accounts</h3>  
+    <div style="overflow-x:auto;">  
+        <table>  
+            <thead>  
+                <tr>  
+                    <th>ID</th>  
+                    <th>Name</th>  
+                    <th>Phone</th>  
+                    <th>Daily Rate</th>  
+                    <th>Balance</th>  
+                    <th>Statement</th>  
+                </tr>  
+            </thead>  
+            <tbody id="clientsTable"></tbody>  
+        </table>  
+    </div>  
+</div>  
+
+<div class="card">  
+    <h3>4. Recent Transactions</h3>  
+    <div style="overflow-x:auto;">  
+        <table>  
+            <thead>  
+                <tr>  
+                    <th>Date</th>  
+                    <th>Client</th>  
+                    <th>Type</th>  
+                    <th>Amount</th>  
+                    <th>Note</th>  
+                </tr>  
+            </thead>  
+            <tbody id="txTable"></tbody>  
+        </table>  
+    </div>  
+</div>  
+
+<div class="card">  
+    <h3>5. Backup, Security & Home Screen Setup</h3>  
+    <div class="tools">  
+        <button type="button" class="btn-dark" onclick="exportCSV()">Export Transactions (CSV)</button>  
+        <button type="button" class="btn-dark" onclick="downloadBackup()">Download Backup (.json)</button>  
+    </div>  
+    <div class="form-grid" style="margin-bottom: 14px;">  
+        <input type="file" id="restoreFile" accept=".json">  
+        <button type="button" class="btn-orange" onclick="restoreBackup()">Restore Backup File</button>  
+    </div>  
+    <form id="pinChangeForm" class="form-grid" style="margin-bottom: 16px;">  
+        <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="New 4-Digit PIN" required>  
+        <button type="submit" class="btn-dark">Update Security PIN</button>  
+    </form>  
+    <div class="install-guide">  
+        <strong>Install as an App Icon on Your Phone:</strong>  
+        <ol>  
+            <li>While viewing this page in <strong>Google Chrome</strong>, tap the <strong>three dots (⋮)</strong> in the top-right corner.</li>  
+            <li>Tap <strong>"Add to Home screen"</strong>.</li>  
+            <li>Keep the name <strong>JAY PRIME SUSU</strong> and tap <strong>Add</strong>.</li>  
+            <li>Tap the new <strong>JPS SUSU</strong> icon on your home screen anytime to launch it like a native app!</li>  
+        </ol>  
+    </div>  
+</div>
+
+</div>  <script>  
+    const STORAGE_KEY = "jay_prime_susu_data_v1";  
+    const PIN_KEY = "jay_prime_susu_pin_v1";  
+    const THEME_KEY = "jay_prime_susu_theme_v1";  
+    const RAIN_KEY = "jay_prime_susu_rain_v1";  
+  
+    let activeStatementClientId = null;  
+    let enteredPin = "";  
+    let setupStep = 0;  
+    let tempNewPin = "";  
+  
+    /* --- Theme (White / Dark Switch) --- */  
+    function applySavedTheme() {  
+        const savedTheme = localStorage.getItem(THEME_KEY) || "light";  
+        const isDark = savedTheme === "dark";  
+        document.body.classList.toggle("dark-mode", isDark);  
+        const btn = document.getElementById("themeBtn");  
+        if (btn) btn.textContent = isDark ? "☀️ White" : "🌙 Dark";  
+    }  
+  
+    function toggleTheme() {  
+        const isDark = !document.body.classList.contains("dark-mode");  
+        localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");  
+        applySavedTheme();  
+    }  
+  
+    /* --- Falling Rain Effect --- */  
+    const rainCanvas = document.getElementById("rainCanvas");  
+    const rainCtx = rainCanvas.getContext("2d");  
+    let rainEnabled = localStorage.getItem(RAIN_KEY) !== "off";  
+    let raindrops = [];  
+  
+    function resizeRainCanvas() {  
+        rainCanvas.width = window.innerWidth;  
+        rainCanvas.height = window.innerHeight;  
+    }  
+  
+    function initRaindrops() {  
+        raindrops = [];  
+        const count = Math.min(120, Math.floor(window.innerWidth / 5));  
+        for (let i = 0; i < count; i++) {  
+            raindrops.push({  
+                x: Math.random() * rainCanvas.width,  
+                y: Math.random() * rainCanvas.height,  
+                len: 12 + Math.random() * 14,  
+                speed: 6 + Math.random() * 7,  
+                drift: -1.2 - Math.random() * 0.8  
+            });  
+        }  
+    }  
+  
+    function animateRain() {  
+        rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);  
+        if (rainEnabled) {  
+            const isDark = document.body.classList.contains("dark-mode");  
+            rainCtx.strokeStyle = isDark ? "rgba(147, 197, 253, 0.35)" : "rgba(30, 58, 138, 0.25)";  
+            rainCtx.lineWidth = 1.3;  
+            rainCtx.lineCap = "round";  
+  
+            rainCtx.beginPath();  
+            for (let d of raindrops) {  
+                rainCtx.moveTo(d.x, d.y);  
+                rainCtx.lineTo(d.x + d.drift, d.y + d.len);  
+                d.x += d.drift;  
+                d.y += d.speed;  
+  
+                if (d.y > rainCanvas.height) {  
+                    d.y = -d.len;  
+                    d.x = Math.random() * rainCanvas.width;  
+                }  
+                if (d.x < 0) d.x = rainCanvas.width;  
+            }  
+            rainCtx.stroke();  
+        }  
+        requestAnimationFrame(animateRain);  
+    }  
+  
+    function updateRainButton() {  
+        const btn = document.getElementById("rainBtn");  
+        if (!btn) return;  
+        btn.textContent = rainEnabled ? "🌧️ Rain: ON" : "☁️ Rain: OFF";  
+        btn.classList.toggle("active", rainEnabled);  
+    }  
+  
+    function toggleRain() {  
+        rainEnabled = !rainEnabled;  
+        localStorage.setItem(RAIN_KEY, rainEnabled ? "on" : "off");  
+        updateRainButton();  
+    }  
+  
+    window.addEventListener("resize", () => {  
+        resizeRainCanvas();  
+        initRaindrops();  
+    });  
+  
+    applySavedTheme();  
+    updateRainButton();  
+    resizeRainCanvas();  
+    initRaindrops();  
+    animateRain();  
+  
+    /* --- Live Clock --- */  
+    function updateLiveClock() {  
+        const now = new Date();  
+        const dateStr = now.toLocaleDateString("en-GB", {  
+            weekday: "short",  
+            day: "2-digit",  
+            month: "short",  
+            year: "numeric"  
+        });  
+        const timeStr = now.toLocaleTimeString("en-US", {  
+            hour: "2-digit",  
+            minute: "2-digit",  
+            second: "2-digit",  
+            hour12: true  
+        });  
+        const formatted = `${dateStr} • ${timeStr}`;  
+        const headerClock = document.getElementById("headerClock");  
+        const lockClock = document.getElementById("lockClock");  
+        if (headerClock) headerClock.textContent = formatted;  
+        if (lockClock) lockClock.textContent = formatted;  
+    }  
+  
+    updateLiveClock();  
+    setInterval(updateLiveClock, 1000);  
+  
+    /* --- PIN Security --- */  
+    function initSecurity() {  
+        const savedPin = localStorage.getItem(PIN_KEY);  
+        enteredPin = "";  
+        updatePinDots();  
+        document.getElementById("pinError").textContent = "";  
+  
+        if (!savedPin) {  
+            setupStep = 1;  
+            document.getElementById("lockPrompt").textContent = "Create a new 4-digit PIN";  
+        } else {  
+            setupStep = 0;  
+            document.getElementById("lockPrompt").textContent = "Enter your 4-digit PIN to unlock";  
+        }  
+        document.getElementById("lockScreen").style.display = "flex";  
+        document.getElementById("appContainer").style.display = "none";  
+    }  
+  
+    function updatePinDots() {  
+        const dots = document.querySelectorAll("#pinDots .pin-dot");  
+        dots.forEach((dot, idx) => {  
+            dot.classList.toggle("filled", idx < enteredPin.length);  
+        });  
+    }  
+  
+    function pressKey(num) {  
+        if (enteredPin.length >= 4) return;  
+        enteredPin += num;  
+        updatePinDots();  
+        document.getElementById("pinError").textContent = "";  
+        if (enteredPin.length === 4) {  
+            setTimeout(submitPin, 150);  
+        }  
+    }  
+  
+    function clearPin() {  
+        enteredPin = "";  
+        updatePinDots();  
+        document.getElementById("pinError").textContent = "";  
+    }  
+  
+    function submitPin() {  
+        if (enteredPin.length !== 4) {  
+            document.getElementById("pinError").textContent = "Please enter 4 digits";  
+            return;  
+        }  
+  
+        if (setupStep === 1) {  
+            tempNewPin = enteredPin;  
+            enteredPin = "";  
+            setupStep = 2;  
+            updatePinDots();  
+            document.getElementById("lockPrompt").textContent = "Re-enter PIN to confirm";  
+            return;  
+        }  
+  
+        if (setupStep === 2) {  
+            if (enteredPin === tempNewPin) {  
+                localStorage.setItem(PIN_KEY, enteredPin);  
+                unlockApp();  
+                showAlert("Security PIN set successfully!");  
+            } else {  
+                enteredPin = "";  
+                tempNewPin = "";  
+                setupStep = 1;  
+                updatePinDots();  
+                document.getElementById("lockPrompt").textContent = "Create a new 4-digit PIN";  
+                document.getElementById("pinError").textContent = "PINs did not match. Try again.";  
+            }  
+            return;  
+        }  
+  
+        const savedPin = localStorage.getItem(PIN_KEY);  
+        if (enteredPin === savedPin) {  
+            unlockApp();  
+        } else {  
+            enteredPin = "";  
+            updatePinDots();  
+            document.getElementById("pinError").textContent = "Incorrect PIN. Try again.";  
+        }  
+    }  
+  
+    function unlockApp() {  
+        enteredPin = "";  
+        updatePinDots();  
+        document.getElementById("lockScreen").style.display = "none";  
+        document.getElementById("appContainer").style.display = "block";  
+        render();  
+    }  
+  
+    function lockApp() {  
+        closeStatement();  
+        initSecurity();  
+    }  
+  
+    document.getElementById("pinChangeForm").addEventListener("submit", function(e) {  
+        e.preventDefault();  
+        const newPin = document.getElementById("newPinInput").value.trim();  
+        if (!/^\d{4}$/.test(newPin)) {  
+            showAlert("PIN must be exactly 4 numbers.", true);  
+            return;  
+        }  
+        localStorage.setItem(PIN_KEY, newPin);  
+        this.reset();  
+        showAlert("Security PIN updated successfully!");  
+    });  
+  
+    /* --- Data & Rendering --- */  
+    function loadData() {  
+        const raw = localStorage.getItem(STORAGE_KEY);  
+        if (!raw) {  
+            return { nextClientId: 1, nextTxId: 1, clients: [], transactions: [] };  
+        }  
+        return JSON.parse(raw);  
+    }  
+  
+    function saveData(data) {  
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));  
+    }  
+  
+    function showAlert(message, isError = false) {  
+        const box = document.getElementById("alertBox");  
+        box.textContent = message;  
+        box.className = isError ? "alert error" : "alert";  
+        box.style.display = "block";  
+        setTimeout(() => { box.style.display = "none"; }, 4000);  
+    }  
+  
+    function getTimestamp() {  
+        const now = new Date();  
+        return now.toISOString().slice(0, 16).replace("T", " ");  
+    }  
+  
+    function escapeHtml(str) {  
+        return String(str)  
+            .replace(/&/g, "&amp;")  
+            .replace(/</g, "&lt;")  
+            .replace(/>/g, "&gt;")  
+            .replace(/"/g, "&quot;");  
+    }  
+  
+    function render() {  
+        const data = loadData();  
+        const sortedClients = [...data.clients].sort((a, b) => a.name.localeCompare(b.name));  
+        const totalBal = sortedClients.reduce((sum, c) => sum + c.balance, 0);  
+  
+        document.getElementById("totalClients").textContent = sortedClients.length;  
+        document.getElementById("totalBalance").textContent = "GHS " + totalBal.toFixed(2);  
+  
+        const select = document.getElementById("txClient");  
+        const currentVal = select.value;  
+        select.innerHTML = '<option value="">-- Select Client --</option>';  
+        sortedClients.forEach(c => {  
+            const opt = document.createElement("option");  
+            opt.value = c.id;  
+            opt.textContent = `${c.name} (GHS ${c.balance.toFixed(2)})`;  
+            select.appendChild(opt);  
+        });  
+        select.value = currentVal;  
+  
+        const clientsBody = document.getElementById("clientsTable");  
+        if (sortedClients.length === 0) {  
+            clientsBody.innerHTML = '<tr><td colspan="6">No clients registered yet.</td></tr>';  
+        } else {  
+            clientsBody.innerHTML = sortedClients.map(c => `  
+                <tr>  
+                    <td>#${c.id}</td>  
+                    <td><strong>${escapeHtml(c.name)}</strong></td>  
+                    <td>${escapeHtml(c.phone || "-")}</td>  
+                    <td>GHS ${c.daily_rate.toFixed(2)}</td>  
+                    <td><strong>GHS ${c.balance.toFixed(2)}</strong></td>  
+                    <td><button type="button" class="btn-sm" onclick="viewStatement(${c.id})">Statement</button></td>  
+                </tr>  
+            `).join("");  
+        }  
+  
+        const txBody = document.getElementById("txTable");  
+        const recentTx = [...data.transactions].reverse().slice(0, 25);  
+        if (recentTx.length === 0) {  
+            txBody.innerHTML = '<tr><td colspan="5">No transactions recorded yet.</td></tr>';  
+        } else {  
+            txBody.innerHTML = recentTx.map(t => `  
+                <tr>  
+                    <td>${t.created_at}</td>  
+                    <td>${escapeHtml(t.client_name)}</td>  
+                    <td class="${t.tx_type === 'DEPOSIT' ? 'badge-in' : 'badge-out'}">${t.tx_type}</td>  
+                    <td>GHS ${t.amount.toFixed(2)}</td>  
+                    <td>${escapeHtml(t.note || "-")}</td>  
+                </tr>  
+            `).join("");  
+        }  
+  
+        if (activeStatementClientId !== null) {  
+            viewStatement(activeStatementClientId, false);  
+        }  
+    }  
+  
+    function viewStatement(clientId, scrollToTop = true) {  
+        const data = loadData();  
+        const client = data.clients.find(c => c.id === clientId);  
+        if (!client) {  
+            closeStatement();  
+            return;  
+        }  
+  
+        activeStatementClientId = clientId;  
+        toggleEditClient(false);  
+  
+        const clientTxs = data.transactions.filter(t => t.client_id === clientId);  
+  
+        let totalDeposits = 0;  
+        let totalWithdrawals = 0;  
+        let runningBalance = 0;  
+  
+        const rowsHtml = clientTxs.map(t => {  
+            if (t.tx_type === "DEPOSIT") {  
+                totalDeposits += t.amount;  
+                runningBalance += t.amount;  
+            } else {  
+                totalWithdrawals += t.amount;  
+                runningBalance -= t.amount;  
+            }  
+            return `  
+                <tr>  
+                    <td>${t.created_at}</td>  
+                    <td class="${t.tx_type === 'DEPOSIT' ? 'badge-in' : 'badge-out'}">${t.tx_type}</td>  
+                    <td>GHS ${t.amount.toFixed(2)}</td>  
+                    <td><strong>GHS ${runningBalance.toFixed(2)}</strong></td>  
+                    <td>${escapeHtml(t.note || "-")}</td>  
+                </tr>  
+            `;  
+        }).reverse().join("");  
+  
+        document.getElementById("statementContent").innerHTML = `  
+            <div class="stmt-header">  
+                <h4>JAY PRIME SUSU — STATEMENT</h4>  
+                <p><strong>Client:</strong> ${escapeHtml(client.name)} (#${client.id})</p>  
+                <p><strong>Phone:</strong> ${escapeHtml(client.phone || "N/A")} | <strong>Daily Rate:</strong> GHS ${client.daily_rate.toFixed(2)}</p>  
+                <p><strong>Generated:</strong> ${getTimestamp()}</p>  
+            </div>  
+            <div class="stmt-summary">  
+                <div class="stmt-box">  
+                    <span>Total Deposits</span>  
+                    <strong class="badge-in">GHS ${totalDeposits.toFixed(2)}</strong>  
+                </div>  
+                <div class="stmt-box">  
+                    <span>Total Withdrawals</span>  
+                    <strong class="badge-out">GHS ${totalWithdrawals.toFixed(2)}</strong>  
+                </div>  
+                <div class="stmt-box">  
+                    <span>Current Balance</span>  
+                    <strong>GHS ${client.balance.toFixed(2)}</strong>  
+                </div>  
+            </div>  
+            <div style="overflow-x:auto;">  
+                <table>  
+                    <thead>  
+                        <tr>  
+                            <th>Date</th>  
+                            <th>Type</th>  
+                            <th>Amount</th>  
+                            <th>Balance</th>  
+                            <th>Note</th>  
+                        </tr>  
+                    </thead>  
+                    <tbody>  
+                        ${rowsHtml || '<tr><td colspan="5">No transactions for this client yet.</td></tr>'}  
+                    </tbody>  
+                </table>  
+            </div>  
+        `;  
+  
+        const stmtCard = document.getElementById("statementCard");  
+        stmtCard.style.display = "block";  
+        if (scrollToTop) {  
+            stmtCard.scrollIntoView({ behavior: "smooth" });  
+        }  
+    }  
+  
+    function closeStatement() {  
+        activeStatementClientId = null;  
+        toggleEditClient(false);  
+        document.getElementById("statementCard").style.display = "none";  
+    }  
+  
+    /* --- Edit & Delete Client inside Statement --- */  
+    function toggleEditClient(show) {  
+        const box = document.getElementById("editClientBox");  
+        if (!show || activeStatementClientId === null) {  
+            box.style.display = "none";  
+            return;  
+        }  
+        const data = loadData();  
+        const client = data.clients.find(c => c.id === activeStatementClientId);  
+        if (!client) return;  
+  
+        document.getElementById("editClientName").value = client.name;  
+        document.getElementById("editClientPhone").value = client.phone || "";  
+        document.getElementById("editClientRate").value = client.daily_rate;  
+        box.style.display = "block";  
+    }  
+  
+    document.getElementById("editClientForm").addEventListener("submit", function(e) {  
+        e.preventDefault();  
+        if (activeStatementClientId === null) return;  
+  
+        const newName = document.getElementById("editClientName").value.trim();  
+        const newPhone = document.getElementById("editClientPhone").value.trim();  
+        const newRate = parseFloat(document.getElementById("editClientRate").value) || 0;  
+  
+        if (!newName) {  
+            showAlert("Client name cannot be empty.", true);  
+            return;  
+        }  
+  
+        const data = loadData();  
+        const client = data.clients.find(c => c.id === activeStatementClientId);  
+        if (!client) return;  
+  
+        client.name = newName;  
+        client.phone = newPhone;  
+        client.daily_rate = newRate;  
+  
+        // Keep past transaction records updated with new name & phone  
+        data.transactions.forEach(t => {  
+            if (t.client_id === activeStatementClientId) {  
+                t.client_name = newName;  
+                t.phone = newPhone;  
+            }  
+        });  
+  
+        saveData(data);  
+        toggleEditClient(false);  
+        render();  
+        showAlert(`Client details updated for '${newName}'.`);  
+    });  
+  
+    function deleteActiveClient() {  
+        if (activeStatementClientId === null) return;  
+  
+        const data = loadData();  
+        const client = data.clients.find(c => c.id === activeStatementClientId);  
+        if (!client) return;  
+  
+        const confirmed = confirm(  
+            `Are you sure you want to delete "${client.name}" (#${client.id})?\n\n` +  
+            `Current Balance: GHS ${client.balance.toFixed(2)}\n` +  
+            `This will permanently delete the client and all their transactions.`  
+        );  
+        if (!confirmed) return;  
+  
+        data.clients = data.clients.filter(c => c.id !== activeStatementClientId);  
+        data.transactions = data.transactions.filter(t => t.client_id !== activeStatementClientId);  
+  
+        saveData(data);  
+        closeStatement();  
+        render();  
+        showAlert(`Client '${client.name}' and their records have been deleted.`);  
+    }  
+  
+    function copyStatementText() {  
+        if (activeStatementClientId === null) return;  
+        const data = loadData();  
+        const client = data.clients.find(c => c.id === activeStatementClientId);  
+        if (!client) return;  
+  
+        const clientTxs = data.transactions.filter(t => t.client_id === activeStatementClientId);  
+        const totalIn = clientTxs.filter(t => t.tx_type === "DEPOSIT").reduce((s, t) => s + t.amount, 0);  
+        const totalOut = clientTxs.filter(t => t.tx_type === "WITHDRAWAL").reduce((s, t) => s + t.amount, 0);  
+  
+        let text = `*JAY PRIME SUSU - ACCOUNT STATEMENT*\n`;  
+        text += `Client: ${client.name} (#${client.id})\n`;  
+        text += `Daily Rate: GHS ${client.daily_rate.toFixed(2)}\n`;  
+        text += `Total Deposits: GHS ${totalIn.toFixed(2)}\n`;  
+        text += `Total Withdrawals: GHS ${totalOut.toFixed(2)}\n`;  
+        text += `*Current Balance: GHS ${client.balance.toFixed(2)}*\n\n`;  
+        text += `*Recent Activity:*\n`;  
+  
+        clientTxs.slice(-10).reverse().forEach(t => {  
+            const sign = t.tx_type === "DEPOSIT" ? "+" : "-";  
+            text += `• ${t.created_at}: ${sign}GHS ${t.amount.toFixed(2)} (${t.tx_type})\n`;  
+        });  
+  
+        navigator.clipboard.writeText(text).then(() => {  
+            showAlert("Statement copied! Ready to paste in WhatsApp.");  
+        }).catch(() => {  
+            showAlert("Could not copy automatically. Use Print / Save PDF instead.", true);  
+        });  
+    }  
+  
+    document.getElementById("clientForm").addEventListener("submit", function(e) {  
+        e.preventDefault();  
+        const name = document.getElementById("clientName").value.trim();  
+        const phone = document.getElementById("clientPhone").value.trim();  
+        const rate = parseFloat(document.getElementById("clientRate").value) || 0;  
+  
+        if (!name) return;  
+  
+        const data = loadData();  
+        data.clients.push({  
+            id: data.nextClientId++,  
+            name: name,  
+            phone: phone,  
+            daily_rate: rate,  
+            balance: 0,  
+            created_at: getTimestamp()  
+        });  
+        saveData(data);  
+        this.reset();  
+        render();  
+        showAlert(`Client '${name}' added successfully.`);  
+    });  
+  
+    document.getElementById("txForm").addEventListener("submit", function(e) {  
+        e.preventDefault();  
+        const clientId = parseInt(document.getElementById("txClient").value);  
+        const txType = document.getElementById("txType").value;  
+        const amount = parseFloat(document.getElementById("txAmount").value) || 0;  
+        const note = document.getElementById("txNote").value.trim();  
+  
+        if (!clientId || amount <= 0) {  
+            showAlert("Please select a client and enter a valid amount.", true);  
+            return;  
+        }  
+  
+        const data = loadData();  
+        const client = data.clients.find(c => c.id === clientId);  
+        if (!client) {  
+            showAlert("Client not found.", true);  
+            return;  
+        }  
+  
+        if (txType === "WITHDRAWAL" && client.balance < amount) {  
+            showAlert("Insufficient balance for withdrawal.", true);  
+            return;  
+        }  
+  
+        client.balance = txType === "DEPOSIT" ? client.balance + amount : client.balance - amount;  
+  
+        data.transactions.push({  
+            id: data.nextTxId++,  
+            client_id: client.id,  
+            client_name: client.name,  
+            phone: client.phone,  
+            tx_type: txType,  
+            amount: amount,  
+            note: note,  
+            created_at: getTimestamp()  
+        });  
+  
+        saveData(data);  
+        this.reset();  
+        render();  
+        showAlert(`${txType} of GHS ${amount.toFixed(2)} recorded for ${client.name}.`);  
+    });  
+  
+    function exportCSV() {  
+        const data = loadData();  
+        const rows = [["Tx ID", "Date", "Client Name", "Phone", "Type", "Amount (GHS)", "Note"]];  
+        [...data.transactions].reverse().forEach(t => {  
+            rows.push([  
+                t.id,  
+                t.created_at,  
+                `"${(t.client_name || "").replace(/"/g, '""')}"`,  
+                `"${(t.phone || "").replace(/"/g, '""')}"`,  
+                t.tx_type,  
+                t.amount.toFixed(2),  
+                `"${(t.note || "").replace(/"/g, '""')}"`  
+            ]);  
+        });  
+        const csvContent = rows.map(r => r.join(",")).join("\n");  
+        triggerDownload(csvContent, "jay_prime_susu_transactions.csv", "text/csv");  
+    }  
+  
+    function downloadBackup() {  
+        const data = loadData();  
+        const jsonContent = JSON.stringify(data, null, 2);  
+        triggerDownload(jsonContent, "jay_prime_susu_backup.json", "application/json");  
+    }  
+  
+    function triggerDownload(content, filename, mimeType) {  
+        const blob = new Blob([content], { type: mimeType });  
+        const url = URL.createObjectURL(blob);  
+        const a = document.createElement("a");  
+        a.href = url;  
+        a.download = filename;  
+        document.body.appendChild(a);  
+        a.click();  
+        document.body.removeChild(a);  
+        URL.revokeObjectURL(url);  
+    }  
+  
+    function restoreBackup() {  
+        const fileInput = document.getElementById("restoreFile");  
+        const file = fileInput.files[0];  
+        if (!file) {  
+            showAlert("Please choose a .json backup file first.", true);  
+            return;  
+        }  
+  
+        const reader = new FileReader();  
+        reader.onload = function(e) {  
+            try {  
+                const parsed = JSON.parse(e.target.result);  
+                if (!Array.isArray(parsed.clients) || !Array.isArray(parsed.transactions)) {  
+                    throw new Error("Invalid backup structure");  
+                }  
+                saveData(parsed);  
+                fileInput.value = "";  
+                closeStatement();  
+                render();  
+                showAlert("Backup restored successfully!");  
+            } catch (err) {  
+                showAlert("Invalid backup file: " + err.message, true);  
+            }  
+        };  
+        reader.readAsText(file);  
+    }  
+  
+    initSecurity();  
+</script>  </body>  
