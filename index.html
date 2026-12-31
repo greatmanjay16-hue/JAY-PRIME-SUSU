@@ -1,194 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JAY PRIME SUSU</title>
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #111827; padding: 16px; }
-    .container { max-width: 600px; margin: 0 auto; }
-    header { background: #065f46; color: white; padding: 18px; border-radius: 12px; text-align: center; margin-bottom: 16px; }
-    header h1 { margin: 0; font-size: 1.4rem; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .stat-card { background: white; padding: 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-align: center; }
-    .stat-card small { color: #6b7280; display: block; margin-bottom: 4px; }
-    .stat-card strong { font-size: 1.2rem; color: #065f46; }
-    .card { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
-    h2 { margin: 0 0 12px; font-size: 1.1rem; color: #1f2937; }
-    input, select, button { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 1rem; }
-    button { background: #065f46; color: white; border: none; font-weight: 600; cursor: pointer; }
-    button:active { opacity: 0.9; }
-    .btn-payout { background: #b45309; }
-    .member-item { border-bottom: 1px solid #e5e7eb; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; }
-    .member-item:last-child { border-bottom: none; }
-    .badge { background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 0.9rem; }
-    #status { text-align: center; font-size: 0.9rem; color: #065f46; margin-bottom: 10px; font-weight: 500; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>JAY PRIME SUSU</h1>
-      <small>Member & Savings Manager</small>
-    </header>
+ALTER TABLE public.members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contributions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.payouts ENABLE ROW LEVEL SECURITY;
 
-    <div id="status">Connecting to database...</div>
+CREATE POLICY "Admin full access on members"
+ON public.members FOR ALL
+TO authenticated
+USING (true)
+WITH CHECK (true);
 
-    <div class="stats">
-      <div class="stat-card">
-        <small>Total Members</small>
-        <strong id="totalMembers">0</strong>
-      </div>
-      <div class="stat-card">
-        <small>Net Balance (GHS)</small>
-        <strong id="netBalance">0.00</strong>
-      </div>
-    </div>
+CREATE POLICY "Admin full access on contributions"
+ON public.contributions FOR ALL
+TO authenticated
+USING (true)
+WITH CHECK (true);
 
-    <div class="card">
-      <h2>1. Register New Member</h2>
-      <input type="text" id="memberName" placeholder="Full Name (e.g. Kwame Mensah)" />
-      <input type="tel" id="memberPhone" placeholder="Phone Number (e.g. 024XXXXXXX)" />
-      <input type="number" id="dailyAmount" placeholder="Daily Susu Rate (GHS)" />
-      <button onclick="addMember()">+ Add Member</button>
-    </div>
-
-    <div class="card">
-      <h2>2. Record Contribution or Payout</h2>
-      <select id="memberSelect">
-        <option value="">-- Select Member --</option>
-      </select>
-      <input type="number" id="txAmount" placeholder="Amount (GHS)" />
-      <input type="text" id="cycleName" placeholder="Note / Cycle (e.g. Week 1)" />
-      <button onclick="recordContribution()">+ Save Contribution</button>
-      <button class="btn-payout" onclick="recordPayout()">- Record Payout</button>
-    </div>
-
-    <div class="card">
-      <h2>Members & Current Balances</h2>
-      <div id="membersList">Loading...</div>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://supabase.co";
-    const SUPABASE_KEY = "sb_publishable_tYrcpmacbuoqMx7GkKyIRA_4JcGxE8i";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    function setStatus(msg, isError = false) {
-      const el = document.getElementById("status");
-      el.textContent = msg;
-      el.style.color = isError ? "#dc2626" : "#065f46";
-    }
-
-    async function loadData() {
-      const { data: members, error: mErr } = await db.from("members").select("*").order("id", { ascending: false });
-      if (mErr) {
-        setStatus("Error: " + mErr.message, true);
-        return;
-      }
-
-      const { data: contributions } = await db.from("contributions").select("*");
-      const { data: payouts } = await db.from("payouts").select("*");
-
-      setStatus("Connected & Synced ✓");
-
-      const select = document.getElementById("memberSelect");
-      const list = document.getElementById("membersList");
-      select.innerHTML = '<option value="">-- Select Member --</option>';
-      list.innerHTML = "";
-
-      let grandTotal = 0;
-
-      members.forEach((m) => {
-        const opt = document.createElement("option");
-        opt.value = m.id;
-        opt.textContent = `${m.full_name} (${m.phone || "No phone"})`;
-        select.appendChild(opt);
-
-        const totalIn = (contributions || [])
-          .filter((c) => c.member_id === m.id)
-          .reduce((sum, c) => sum + Number(c.amount), 0);
-
-        const totalOut = (payouts || [])
-          .filter((p) => p.member_id === m.id)
-          .reduce((sum, p) => sum + Number(p.amount), 0);
-
-        const balance = totalIn - totalOut;
-        grandTotal += balance;
-
-        const row = document.createElement("div");
-        row.className = "member-item";
-        row.innerHTML = `
-          <div>
-            <strong>${m.full_name}</strong><br/>
-            <small style="color:#6b7280">${m.phone || ""} • Rate: GHS ${m.daily_amount}/day</small>
-          </div>
-          <span class="badge">GHS ${balance.toFixed(2)}</span>
-        `;
-        list.appendChild(row);
-      });
-
-      if (members.length === 0) {
-        list.innerHTML = "<p style='color:#6b7280'>No members added yet.</p>";
-      }
-
-      document.getElementById("totalMembers").textContent = members.length;
-      document.getElementById("netBalance").textContent = grandTotal.toFixed(2);
-    }
-
-    async function addMember() {
-      const full_name = document.getElementById("memberName").value.trim();
-      const phone = document.getElementById("memberPhone").value.trim();
-      const daily_amount = Number(document.getElementById("dailyAmount").value) || 0;
-
-      if (!full_name) return alert("Please enter the member's name.");
-
-      setStatus("Saving member...");
-      const { error } = await db.from("members").insert([{ full_name, phone, daily_amount }]);
-      if (error) return setStatus("Error: " + error.message, true);
-
-      document.getElementById("memberName").value = "";
-      document.getElementById("memberPhone").value = "";
-      document.getElementById("dailyAmount").value = "";
-      loadData();
-    }
-
-    async function recordContribution() {
-      const member_id = document.getElementById("memberSelect").value;
-      const amount = Number(document.getElementById("txAmount").value);
-      const cycle_name = document.getElementById("cycleName").value.trim();
-
-      if (!member_id || amount <= 0) return alert("Select a member and enter a valid amount.");
-
-      setStatus("Saving contribution...");
-      const { error } = await db.from("contributions").insert([{ member_id, amount, cycle_name }]);
-      if (error) return setStatus("Error: " + error.message, true);
-
-      document.getElementById("txAmount").value = "";
-      document.getElementById("cycleName").value = "";
-      loadData();
-    }
-
-    async function recordPayout() {
-      const member_id = document.getElementById("memberSelect").value;
-      const amount = Number(document.getElementById("txAmount").value);
-      const cycle_name = document.getElementById("cycleName").value.trim();
-
-      if (!member_id || amount <= 0) return alert("Select a member and enter a valid amount.");
-
-      setStatus("Recording payout...");
-      const { error } = await db.from("payouts").insert([{ member_id, amount, cycle_name }]);
-      if (error) return setStatus("Error: " + error.message, true);
-
-      document.getElementById("txAmount").value = "";
-      document.getElementById("cycleName").value = "";
-      loadData();
-    }
-
-    loadData();
-  </script>
-</body>
-</html>
+CREATE POLICY "Admin full access on payouts"
+ON public.payouts FOR ALL
+TO authenticated
+USING (true)
+WITH CHECK (true);
