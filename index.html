@@ -1,21 +1,836 @@
-ALTER TABLE public.members ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.contributions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.payouts ENABLE ROW LEVEL SECURITY;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAY PRIME SUSU — Daily Savings & Client Management</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --gold: #eab308;
+      --danger: #ef4444;
+      --success: #10b981;
+      --input-bg: #0f172a;
+    }
 
-CREATE POLICY "Admin full access on members"
-ON public.members FOR ALL
-TO authenticated
-USING (true)
-WITH CHECK (true);
+    body.light-mode {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --input-bg: #f8fafc;
+    }
 
-CREATE POLICY "Admin full access on contributions"
-ON public.contributions FOR ALL
-TO authenticated
-USING (true)
-WITH CHECK (true);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-CREATE POLICY "Admin full access on payouts"
-ON public.payouts FOR ALL
-TO authenticated
-USING (true)
-WITH CHECK (true);
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+      transition: background-color 0.25s, color 0.25s;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #rainCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fff;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 2px solid #fde047;
+    }
+
+    .logo-badge span:first-child { font-size: 16px; line-height: 1.1; }
+    .logo-badge span:last-child { font-size: 10px; letter-spacing: 1px; }
+
+    .header-info h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
+    .header-info p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .clock-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fde047;
+    }
+    body.light-mode .clock-pill { background: #e2e8f0; color: #1e293b; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-light { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-secondary { background: #334155; color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-full { width: 100%; padding: 12px; font-size: 15px; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 22px; font-weight: 800; color: #60a5fa; margin-top: 6px; }
+    body.light-mode .stat-value { color: #1d4ed8; }
+
+    /* Forms */
+    h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .form-group { margin-bottom: 10px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #60a5fa; }
+
+    /* Client List */
+    .client-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--input-bg);
+    }
+    .client-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .client-name { font-weight: 700; font-size: 15px; }
+    .client-bal { font-weight: 800; color: var(--success); font-size: 15px; }
+    .client-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .client-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    /* Login & Modal */
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .status-banner {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .status-ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #059669; }
+    .status-err { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #dc2626; }
+  </style>
+</head>
+<body>
+  <canvas id="rainCanvas"></canvas>
+
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="loginScreen" class="container" style="margin-top: 40px;">
+    <div class="card">
+      <div class="header-top">
+        <div class="logo-badge">
+          <span>JPS</span>
+          <span>SUSU</span>
+        </div>
+        <div class="header-info">
+          <h1>JAY PRIME SUSU</h1>
+          <p>Admin Cloud Login (Supabase Secured)</p>
+        </div>
+      </div>
+
+      <div id="loginAlert" class="status-banner status-err hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <input type="email" id="adminEmail" placeholder="Admin Email" required />
+        </div>
+        <div class="form-group">
+          <input type="password" id="adminPassword" placeholder="Admin Password" required />
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">Unlock JAY PRIME SUSU</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP DASHBOARD -->
+  <div id="appScreen" class="container hidden">
+    <!-- Header -->
+    <div class="card">
+      <div class="header-top">
+        <div class="logo-badge">
+          <span>JPS</span>
+          <span>SUSU</span>
+        </div>
+        <div class="header-info">
+          <h1 id="appTitleDisplay">JAY PRIME SUSU</h1>
+          <p>Daily Savings &amp; Client Management</p>
+          <div class="clock-pill" id="liveClock">Loading time...</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="themeToggleBtn" class="btn btn-light">☀️ White</button>
+        <button type="button" id="rainToggleBtn" class="btn btn-primary">🌧️ Rain: ON</button>
+        <button type="button" id="settingsOpenBtn" class="btn btn-secondary">⚙️ Settings</button>
+        <button type="button" id="logoutBtn" class="btn btn-danger">Lock</button>
+      </div>
+    </div>
+
+    <div id="appAlert" class="status-banner status-ok hidden"></div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Clients</div>
+        <div class="stat-value" id="totalClients">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Pool Balance</div>
+        <div class="stat-value" id="totalPoolBalance">GHS 0.00</div>
+      </div>
+    </div>
+
+    <!-- 1. Register New Client -->
+    <div class="card">
+      <h2>1. Register New Client</h2>
+      <form id="registerForm">
+        <div class="form-group">
+          <input type="text" id="clientName" placeholder="Client Full Name" required />
+        </div>
+        <div class="form-group">
+          <input type="tel" id="clientPhone" placeholder="Phone Number" required />
+        </div>
+        <div class="form-group">
+          <input type="number" id="clientRate" step="0.01" min="0.1" placeholder="Daily Rate (GHS)" required />
+        </div>
+        <button type="submit" id="addClientBtn" class="btn btn-primary btn-full">Add Client</button>
+      </form>
+    </div>
+
+    <!-- 2. Record Deposit / Withdrawal -->
+    <div class="card">
+      <h2>2. Record Deposit / Withdrawal</h2>
+      <form id="txForm">
+        <div class="form-group">
+          <select id="txClientSelect" required>
+            <option value="">-- Select Client --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <select id="txType" required>
+            <option value="deposit">Deposit (Daily Savings)</option>
+            <option value="payout">Withdrawal / Payout</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <input type="number" id="txAmount" step="0.01" min="0.1" placeholder="Amount (GHS)" required />
+        </div>
+        <div class="form-group">
+          <input type="text" id="txCycle" placeholder="Cycle / Note (e.g. Cycle 1)" value="Cycle 1" />
+        </div>
+        <button type="submit" id="saveTxBtn" class="btn btn-success btn-full">Save Transaction</button>
+      </form>
+    </div>
+
+    <!-- 3. Registered Clients & Statements -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">3. Registered Clients</h2>
+        <button type="button" id="refreshDataBtn" class="btn btn-secondary btn-sm">↻ Sync</button>
+      </div>
+      <div class="form-group">
+        <input type="text" id="searchInput" placeholder="Search client by name or phone..." />
+      </div>
+      <div id="clientsList">
+        <p style="color: var(--muted); font-size: 13px;">Loading clients from Supabase...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 style="margin:0;">⚙️ App Settings</h2>
+        <button type="button" id="closeSettingsBtn" class="btn btn-danger btn-sm">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">Logged-in Admin</label>
+        <input type="text" id="settingsEmailDisplay" readonly />
+      </div>
+
+      <div class="form-group">
+        <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">Business Name</label>
+        <input type="text" id="settingsBizName" value="JAY PRIME SUSU" />
+        <button type="button" id="saveBizNameBtn" class="btn btn-primary btn-full" style="margin-top:8px;">Save Business Name</button>
+      </div>
+
+      <hr style="border-color:var(--border); margin:14px 0;" />
+
+      <div class="form-group">
+        <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">Change Admin Password</label>
+        <input type="password" id="newAdminPassword" placeholder="New Password (min 6 characters)" />
+        <button type="button" id="updatePasswordBtn" class="btn btn-secondary btn-full" style="margin-top:8px;">Update Password</button>
+      </div>
+
+      <hr style="border-color:var(--border); margin:14px 0;" />
+
+      <button type="button" id="exportCsvBtn" class="btn btn-success btn-full">📥 Export All Clients (CSV Backup)</button>
+    </div>
+  </div>
+
+  <!-- CLIENT STATEMENT MODAL -->
+  <div id="statementModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="statementTitle" style="margin:0;">Client Statement</h2>
+        <button type="button" id="closeStatementBtn" class="btn btn-danger btn-sm">✕</button>
+      </div>
+      <div id="statementSummary" style="font-size:13px; margin-bottom:10px; color:var(--muted);"></div>
+      <div id="statementHistory"></div>
+    </div>
+  </div>
+
+  <script>
+    // 1. SUPABASE CONFIGURATION
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_tYrcpmacbuoqMx7GkKyIRA_4JcGxE8i";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let membersCache = [];
+    let contributionsCache = [];
+    let payoutsCache = [];
+
+    // 2. LIVE CLOCK
+    function updateClock() {
+      const now = new Date();
+      const datePart = now.toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+      const timePart = now.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+      document.getElementById("liveClock").textContent = `${datePart} • ${timePart}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 3. THEME & RAIN TOGGLES
+    const themeBtn = document.getElementById("themeToggleBtn");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light-mode");
+      const isLight = document.body.classList.contains("light-mode");
+      themeBtn.textContent = isLight ? "🌙 Dark" : "☀️ White";
+    });
+
+    const canvas = document.getElementById("rainCanvas");
+    const ctx = canvas.getContext("2d");
+    let rainEnabled = true;
+    let drops = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      drops = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        len: 12 + Math.random() * 14,
+        speed: 4 + Math.random() * 5
+      }));
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function drawRain() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (rainEnabled) {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (const d of drops) {
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x, d.y + d.len);
+          d.y += d.speed;
+          if (d.y > canvas.height) {
+            d.y = -d.len;
+            d.x = Math.random() * canvas.width;
+          }
+        }
+        ctx.stroke();
+      }
+      requestAnimationFrame(drawRain);
+    }
+    drawRain();
+
+    const rainBtn = document.getElementById("rainToggleBtn");
+    rainBtn.addEventListener("click", () => {
+      rainEnabled = !rainEnabled;
+      rainBtn.textContent = rainEnabled ? "🌧️ Rain: ON" : "🌧️ Rain: OFF";
+      rainBtn.className = rainEnabled ? "btn btn-primary" : "btn btn-secondary";
+    });
+
+    // Helper Alert
+    function showAlert(msg, isError = false) {
+      const box = document.getElementById("appAlert");
+      box.textContent = msg;
+      box.className = `status-banner ${isError ? "status-err" : "status-ok"}`;
+      box.classList.remove("hidden");
+      setTimeout(() => box.classList.add("hidden"), 4500);
+    }
+
+    // 4. AUTHENTICATION (SUPABASE RLS SESSION)
+    async function checkSession() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+        document.getElementById("settingsEmailDisplay").value = session.user.email || "";
+        await loadAllData();
+      } else {
+        document.getElementById("appScreen").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      const loginAlert = document.getElementById("loginAlert");
+      const btn = document.getElementById("loginBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      loginAlert.classList.add("hidden");
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Unlock JAY PRIME SUSU";
+
+      if (error) {
+        loginAlert.textContent = "Login failed: " + error.message;
+        loginAlert.classList.remove("hidden");
+      } else {
+        await checkSession();
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      await checkSession();
+    });
+
+    // 5. LOAD DATA FROM SUPABASE
+    async function loadAllData() {
+      const [mRes, cRes, pRes] = await Promise.all([
+        db.from("members").select("*").order("id", { ascending: false }),
+        db.from("contributions").select("*").order("id", { ascending: false }),
+        db.from("payouts").select("*").order("id", { ascending: false })
+      ]);
+
+      if (mRes.error) {
+        showAlert("Database Error: " + mRes.error.message, true);
+        return;
+      }
+
+      membersCache = mRes.data || [];
+      contributionsCache = cRes.data || [];
+      payoutsCache = pRes.data || [];
+
+      renderDashboard();
+    }
+
+    function getMemberBalance(memberId) {
+      const deposits = contributionsCache
+        .filter(c => String(c.member_id) === String(memberId))
+        .reduce((sum, c) => sum + Number(c.amount || 0), 0);
+
+      const withdrawals = payoutsCache
+        .filter(p => String(p.member_id) === String(memberId))
+        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+      return deposits - withdrawals;
+    }
+
+    function renderDashboard() {
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const select = document.getElementById("txClientSelect");
+      const list = document.getElementById("clientsList");
+
+      // Update client dropdown
+      select.innerHTML = `<option value="">-- Select Client --</option>`;
+      let totalPool = 0;
+
+      membersCache.forEach(m => {
+        const name = m.full_name || m.name || "Unnamed Client";
+        const phone = m.phone || m.phone_number || "";
+        const bal = getMemberBalance(m.id);
+        totalPool += bal;
+
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = `${name} (${phone}) — GHS ${bal.toFixed(2)}`;
+        select.appendChild(opt);
+      });
+
+      document.getElementById("totalClients").textContent = membersCache.length;
+      document.getElementById("totalPoolBalance").textContent = `GHS ${totalPool.toFixed(2)}`;
+
+      // Filter list
+      const filtered = membersCache.filter(m => {
+        const name = (m.full_name || m.name || "").toLowerCase();
+        const phone = (m.phone || m.phone_number || "").toLowerCase();
+        return name.includes(search) || phone.includes(search);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="color: var(--muted); font-size: 13px;">No clients found in Supabase yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach(m => {
+        const name = m.full_name || m.name || "Unnamed Client";
+        const phone = m.phone || m.phone_number || "No phone";
+        const rate = Number(m.daily_rate || m.rate || 0).toFixed(2);
+        const bal = getMemberBalance(m.id).toFixed(2);
+
+        const div = document.createElement("div");
+        div.className = "client-item";
+        div.innerHTML = `
+          <div class="client-top">
+            <span class="client-name">${name}</span>
+            <span class="client-bal">GHS ${bal}</span>
+          </div>
+          <div class="client-meta">📞 ${phone} • Daily Rate: GHS ${rate}</div>
+          <div class="client-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openStatement('${m.id}')">📄 Statement</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteMember('${m.id}', '${name.replace(/'/g, "\\'")}')">🗑️ Delete</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderDashboard);
+    document.getElementById("refreshDataBtn").addEventListener("click", async () => {
+      await loadAllData();
+      showAlert("Synced with Supabase cloud!");
+    });
+
+    // 6. REGISTER NEW CLIENT (SAVES DIRECTLY TO SUPABASE 'members')
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const full_name = document.getElementById("clientName").value.trim();
+      const phone = document.getElementById("clientPhone").value.trim();
+      const daily_rate = parseFloat(document.getElementById("clientRate").value);
+      const btn = document.getElementById("addClientBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Saving to Cloud...";
+
+      const { error } = await db.from("members").insert([
+        { full_name, phone, daily_rate }
+      ]);
+
+      btn.disabled = false;
+      btn.textContent = "Add Client";
+
+      if (error) {
+        showAlert("Failed to save client: " + error.message, true);
+      } else {
+        document.getElementById("registerForm").reset();
+        await loadAllData();
+        showAlert(`Saved ${full_name} to Supabase!`);
+      }
+    });
+
+    // 7. RECORD DEPOSIT OR WITHDRAWAL
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const member_id = document.getElementById("txClientSelect").value;
+      const type = document.getElementById("txType").value;
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      const cycle_name = document.getElementById("txCycle").value.trim() || "Cycle 1";
+      const btn = document.getElementById("saveTxBtn");
+
+      if (!member_id) return;
+
+      if (type === "payout") {
+        const currentBal = getMemberBalance(member_id);
+        if (amount > currentBal) {
+          showAlert(`Insufficient balance (Available: GHS ${currentBal.toFixed(2)})`, true);
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Recording...";
+
+      const table = type === "deposit" ? "contributions" : "payouts";
+      const { error } = await db.from(table).insert([
+        { member_id, amount, cycle_name }
+      ]);
+
+      btn.disabled = false;
+      btn.textContent = "Save Transaction";
+
+      if (error) {
+        showAlert("Transaction error: " + error.message, true);
+      } else {
+        document.getElementById("txAmount").value = "";
+        await loadAllData();
+        showAlert(`${type === "deposit" ? "Deposit" : "Withdrawal"} of GHS ${amount.toFixed(2)} saved!`);
+      }
+    });
+
+    // 8. CLIENT STATEMENT & DELETE
+    window.openStatement = function(memberId) {
+      const m = membersCache.find(x => String(x.id) === String(memberId));
+      if (!m) return;
+
+      const name = m.full_name || m.name || "Client";
+      const bal = getMemberBalance(memberId).toFixed(2);
+      document.getElementById("statementTitle").textContent = `${name} — Statement`;
+      document.getElementById("statementSummary").textContent = `Current Balance: GHS ${bal} | Daily Rate: GHS ${Number(m.daily_rate || 0).toFixed(2)}`;
+
+      const deps = contributionsCache
+        .filter(c => String(c.member_id) === String(memberId))
+        .map(c => ({ ...c, kind: "Deposit", sign: "+" }));
+
+      const pays = payoutsCache
+        .filter(p => String(p.member_id) === String(memberId))
+        .map(p => ({ ...p, kind: "Withdrawal", sign: "-" }));
+
+      const allTx = [...deps, ...pays].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+      const historyDiv = document.getElementById("statementHistory");
+      if (allTx.length === 0) {
+        historyDiv.innerHTML = `<p style="font-size:13px; color:var(--muted);">No transactions recorded yet.</p>`;
+      } else {
+        historyDiv.innerHTML = allTx.map(t => {
+          const dt = t.created_at ? new Date(t.created_at).toLocaleString() : "Recorded";
+          const color = t.kind === "Deposit" ? "#34d399" : "#f87171";
+          return `
+            <div class="tx-row">
+              <div>
+                <strong>${t.kind}</strong> (${t.cycle_name || "Cycle 1"})<br/>
+                <span style="font-size:11px; color:var(--muted);">${dt}</span>
+              </div>
+              <div style="font-weight:800; color:${color};">${t.sign}GHS ${Number(t.amount).toFixed(2)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("statementModal").classList.remove("hidden");
+    };
+
+    document.getElementById("closeStatementBtn").addEventListener("click", () => {
+      document.getElementById("statementModal").classList.add("hidden");
+    });
+
+    window.deleteMember = async function(memberId, name) {
+      if (!confirm(`Delete ${name} and all their records permanently?`)) return;
+      await db.from("contributions").delete().eq("member_id", memberId);
+      await db.from("payouts").delete().eq("member_id", memberId);
+      const { error } = await db.from("members").delete().eq("id", memberId);
+      if (error) {
+        showAlert("Delete failed: " + error.message, true);
+      } else {
+        await loadAllData();
+        showAlert(`Deleted ${name}`);
+      }
+    };
+
+    // 9. SETTINGS MODAL ACTIONS
+    document.getElementById("settingsOpenBtn").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.remove("hidden");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.add("hidden");
+    });
+
+    const savedBizName = localStorage.getItem("jps_biz_name");
+    if (savedBizName) {
+      document.getElementById("appTitleDisplay").textContent = savedBizName;
+      document.getElementById("settingsBizName").value = savedBizName;
+    }
+
+    document.getElementById("saveBizNameBtn").addEventListener("click", () => {
+      const val = document.getElementById("settingsBizName").value.trim() || "JAY PRIME SUSU";
+      localStorage.setItem("jps_biz_name", val);
+      document.getElementById("appTitleDisplay").textContent = val;
+      document.getElementById("settingsModal").classList.add("hidden");
+      showAlert("Business name updated!");
+    });
+
+    document.getElementById("updatePasswordBtn").addEventListener("click", async () => {
+      const newPassword = document.getElementById("newAdminPassword").value;
+      if (newPassword.length < 6) {
+        alert("Password must be at least 6 characters.");
+        return;
+      }
+      const { error } = await db.auth.updateUser({ password: newPassword });
+      if (error) {
+        alert("Error updating password: " + error.message);
+      } else {
+        document.getElementById("newAdminPassword").value = "";
+        document.getElementById("settingsModal").classList.add("hidden");
+        showAlert("Admin password updated!");
+      }
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = [["ID", "Full Name", "Phone", "Daily Rate (GHS)", "Current Balance (GHS)"]];
+      membersCache.forEach(m => {
+        rows.push([
+          m.id,
+          `"${(m.full_name || m.name || "").replace(/"/g, '""')}"`,
+          `"${m.phone || m.phone_number || ""}"`,
+          Number(m.daily_rate || 0).toFixed(2),
+          getMemberBalance(m.id).toFixed(2)
+        ]);
+      });
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", `jay_prime_susu_backup_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Initialize App
+    checkSession();
+  </script>
+</body>
+</html>
