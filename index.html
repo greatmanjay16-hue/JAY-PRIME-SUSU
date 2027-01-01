@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>JAY PRIME SUSU</title>
-  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg: #0f172a; --card: #1e293b; --border: #334155;
@@ -29,7 +28,7 @@
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
     .stat small { color: var(--muted); font-size: 11px; display: block; }
-    .stat strong { font-size: 16px; color: var(--success); margin-top: 4px; display: block; }
+    .stat strong { font-size: 15px; color: var(--success); margin-top: 4px; display: block; }
     .stat.comm strong { color: var(--gold); }
     input, select, button { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 9px; font-size: 14px; }
     input, select { background: var(--input); color: var(--text); }
@@ -49,30 +48,27 @@
           <div class="badge"><strong>JPS</strong><span>SUSU</span></div>
           <div>
             <h1>JAY PRIME SUSU</h1>
-            <div id="dbStatus" class="status">Connecting to Supabase...</div>
+            <div id="dbStatus" class="status">Loading Supabase...</div>
           </div>
         </div>
         <button class="sec" onclick="document.body.classList.toggle('light-mode')">🌓 Theme</button>
       </header>
     </div>
 
-    <!-- Live Totals Including Your 10% Commission -->
     <div class="stats">
-      <div class="stat"><small>Members</small><strong id="statMembers">0</strong></div>
+      <div class="stat"><small>Clients</small><strong id="statMembers">0</strong></div>
       <div class="stat"><small>Client Savings (90%)</small><strong id="statNet">GHS 0.00</strong></div>
       <div class="stat comm"><small>My Commission (10%)</small><strong id="statComm">GHS 0.00</strong></div>
     </div>
 
-    <!-- Add New Member -->
     <div class="card">
       <h2>1. Register New Client</h2>
       <input type="text" id="mName" placeholder="Client Full Name" />
       <input type="tel" id="mPhone" placeholder="Phone Number (e.g. 024...)" />
       <input type="number" id="mDaily" placeholder="Daily Susu Amount (GHS)" />
-      <button onclick="addMember()">+ Save Client to Supabase</button>
+      <button onclick="addMember()">+ Save Client</button>
     </div>
 
-    <!-- Record Payment with Automatic 10% Commission -->
     <div class="card">
       <h2>2. Record Client Payment (10% Commission)</h2>
       <select id="pMember"><option value="">-- Select Client --</option></select>
@@ -83,7 +79,6 @@
       <button class="pay" onclick="recordPayment()">Record Payment & Commission</button>
     </div>
 
-    <!-- Members Directory -->
     <div class="card">
       <h2>Client Balances (Net After 10% Commission)</h2>
       <div id="memberList">Loading clients...</div>
@@ -91,12 +86,18 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_tYrcpmacbuoqMx7GkKyIRA_4JcGxE8i';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
+    let db = null;
     let members = [];
     let contributions = [];
+
+    function initApp() {
+      const proto = "https:" + "//";
+      const dbUrl = proto + "ugehiizqhtgozsijvzsh" + ".supabase" + ".co";
+      const dbKey = "sb_publishable_tYrcpmacbuoqMx7GkKyIRA_4JcGxE8i";
+
+      db = window.supabase.createClient(dbUrl, dbKey);
+      loadAllData();
+    }
 
     function calcCommission(raw) {
       const gross = parseFloat(raw) || 0;
@@ -114,12 +115,12 @@
     async function loadAllData() {
       const statusEl = document.getElementById('dbStatus');
       const [mRes, cRes] = await Promise.all([
-        db.from('members').select('*').order('created_at', { ascending: false }),
+        db.from('members').select('*'),
         db.from('contributions').select('*')
       ]);
 
       if (mRes.error) {
-        statusEl.textContent = 'Error: ' + mRes.error.message;
+        statusEl.textContent = 'DB Error: ' + mRes.error.message;
         return;
       }
 
@@ -130,13 +131,19 @@
     }
 
     async function addMember() {
-      const name = document.getElementById('mName').value.trim();
+      if (!db) return alert('Still connecting, wait 2 seconds.');
+      const full_name = document.getElementById('mName').value.trim();
       const phone = document.getElementById('mPhone').value.trim();
       const daily_amount = parseFloat(document.getElementById('mDaily').value) || 0;
 
-      if (!name) return alert('Please enter the client name.');
+      if (!full_name) return alert('Please enter the client name.');
 
-      const { error } = await db.from('members').insert([{ name, phone, daily_amount }]);
+      const { error } = await db.from('members').insert([{
+        full_name: full_name,
+        phone: phone,
+        daily_amount: daily_amount
+      }]);
+
       if (error) {
         alert('Could not save client: ' + error.message);
       } else {
@@ -148,13 +155,14 @@
     }
 
     async function recordPayment() {
+      if (!db) return alert('Still connecting, wait 2 seconds.');
       const member_id = document.getElementById('pMember').value;
       const { gross, commission, net } = calcCommission(document.getElementById('pAmount').value);
 
       if (!member_id || gross <= 0) return alert('Select a client and enter a valid amount.');
 
       const { error } = await db.from('contributions').insert([{
-        member_id,
+        member_id: member_id,
         amount: net,
         commission: commission
       }]);
@@ -184,7 +192,10 @@
 
       const select = document.getElementById('pMember');
       select.innerHTML = '<option value="">-- Select Client --</option>' +
-        members.map(m => `<option value="${m.id}">${m.name} (${m.phone || 'No phone'})</option>`).join('');
+        members.map(m => {
+          const displayName = m.full_name || m.name || 'Unnamed';
+          return `<option value="${m.id}">${displayName} (${m.phone || 'No phone'})</option>`;
+        }).join('');
 
       const list = document.getElementById('memberList');
       if (!members.length) {
@@ -193,6 +204,7 @@
       }
 
       list.innerHTML = members.map(m => {
+        const displayName = m.full_name || m.name || 'Unnamed';
         const mNet = contributions
           .filter(c => String(c.member_id) === String(m.id))
           .reduce((sum, c) => sum + Number(c.amount || 0), 0);
@@ -200,7 +212,7 @@
         return `
           <div class="member-row">
             <div>
-              <strong>${m.name}</strong>
+              <strong>${displayName}</strong>
               <div style="font-size:12px;color:var(--muted);">${m.phone || 'No phone'} • Daily: GHS ${Number(m.daily_amount || 0).toFixed(2)}</div>
             </div>
             <strong style="color:var(--success);">GHS ${mNet.toFixed(2)}</strong>
@@ -209,7 +221,14 @@
       }).join('');
     }
 
-    loadAllData();
+    const sdk = document.createElement('script');
+    const proto = "https:" + "//";
+    sdk.src = proto + "cdn.jsdelivr" + ".net/npm/@supabase/supabase-js@2";
+    sdk.onload = initApp;
+    sdk.onerror = () => {
+      document.getElementById('dbStatus').textContent = 'Network error loading Supabase.';
+    };
+    document.head.appendChild(sdk);
   </script>
 </body>
 </html>
